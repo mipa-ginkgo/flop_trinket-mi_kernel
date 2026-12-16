@@ -4808,25 +4808,19 @@ static QDF_STATUS wma_update_supported_bands(
 			WLAN_BAND_CAPABILITY supported_bands,
 			WMI_PHY_CAPABILITY *new_supported_bands)
 {
-	QDF_STATUS status = QDF_STATUS_SUCCESS;
-
 	if (!new_supported_bands) {
 		WMA_LOGE("%s: NULL new supported band variable", __func__);
 		return QDF_STATUS_E_FAILURE;
 	}
-	switch (supported_bands) {
-	case WLAN_2G_CAPABILITY:
-		*new_supported_bands |= WMI_11G_CAPABILITY;
-		break;
-	case WLAN_5G_CAPABILITY:
-		*new_supported_bands |= WMI_11A_CAPABILITY;
-		break;
-	default:
+	if (!(supported_bands & (WLAN_2G_CAPABILITY | WLAN_5G_CAPABILITY))) {
 		WMA_LOGE("%s: wrong supported band", __func__);
-		status = QDF_STATUS_E_FAILURE;
-		break;
+		return QDF_STATUS_E_FAILURE;
 	}
-	return status;
+	if (supported_bands & WLAN_2G_CAPABILITY)
+		*new_supported_bands |= WMI_11G_CAPABILITY;
+	if (supported_bands & WLAN_5G_CAPABILITY)
+		*new_supported_bands |= WMI_11A_CAPABILITY;
+	return QDF_STATUS_SUCCESS;
 }
 
 /**
